@@ -25,8 +25,8 @@ export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
-    if (url.pathname !== '/api/devis') return new Response('Not found', { status: 404 });
-    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+    if (url.pathname !== '/api/devis') return new Response('Page introuvable', { status: 404 });
+    if (request.method !== 'POST') return new Response('Méthode non autorisée', { status: 405, headers: { Allow: 'POST' } });
     if (request.headers.get('Origin') !== url.origin) return reply(request, 403, 'Origine de la demande non autorisée.');
     const { success } = await env.QUOTE_RATE_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
     if (!success) return reply(request, 429, 'Trop de demandes. Veuillez réessayer dans une minute.');

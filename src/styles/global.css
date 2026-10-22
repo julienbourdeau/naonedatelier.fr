@@ -32,7 +32,9 @@
 
 
 
-.gallery-real .photo-caption a { @apply mt-[7px] inline-block text-xs font-bold; }
+.photo-card-link { @apply block h-full; }
+.photo-card-link:focus-visible { outline-offset: -3px; }
+.gallery-real .photo-caption .project-link { @apply mt-[7px] mb-0 inline-block text-xs font-bold tracking-normal text-navy; }
 section[id] { scroll-margin-top: 90px; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #7192ad; outline-offset: 4px; }
 .reviews-grid { grid-template-columns: 1.1fr 1fr 1fr; }

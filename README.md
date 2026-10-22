@@ -1,24 +1,26 @@
 # NAONED ATELIER
 
-Faithful Astro migration of https://naonedatelier.fr/, captured on 22 October 2026. Includes the homepage and all 11 linked project pages at their existing URLs. French content, original imagery, navy/cream branding, and responsive layouts are preserved.
+Migration fidèle de https://naonedatelier.fr/ vers Astro, à partir du site consulté le 22 octobre 2026. La page d’accueil et les 11 pages de réalisations conservent leurs adresses, leurs images et leur identité visuelle.
 
-## Development
+## Développement
 
-Use Node.js 22.12+ (Node 24 LTS recommended).
+Utiliser Node.js 22.12 ou une version ultérieure. Node.js 24 LTS est recommandé.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Astro serves the site at http://127.0.0.1:4321. The quote endpoint runs in the Cloudflare preview, rather than the Astro development server:
+Le site est accessible à l’adresse http://127.0.0.1:4321. Pour utiliser aussi le formulaire dans l’environnement local Cloudflare :
 
 ```sh
 npm run build
 npm run preview
 ```
 
-## Checks
+Le serveur de développement Astro seul ne traite pas `/api/devis`.
+
+## Vérifications
 
 ```sh
 npm run cf:types
@@ -28,43 +30,55 @@ npm run build
 npx wrangler deploy --dry-run
 ```
 
-`worker-configuration.d.ts` is generated from Wrangler configuration. Regenerate after changing bindings. Tests mock delivery and never send real email.
+Le fichier `worker-configuration.d.ts` est généré à partir de la configuration Wrangler. Le régénérer après une modification des liaisons Cloudflare. Les tests simulent l’envoi des courriels sans envoyer de véritables messages.
 
-## Cloudflare Workers deployment
+## Déploiement sur Cloudflare Workers
 
-The site uses Astro static output and Workers Static Assets. Only `/api/*` invokes Worker code; there is no PHP, database, Node server, SSR adapter, or external font/image runtime dependency.
+Astro génère des pages statiques, servies par Workers Static Assets. Seules les adresses `/api/*` exécutent le code du Worker. Aucun serveur Node.js, PHP ou base de données n’est nécessaire.
 
-1. Authenticate Wrangler to the intended Cloudflare account (`npx wrangler login`).
-2. Enable Cloudflare Email Sending for `naonedatelier.fr` using the Cloudflare dashboard or `npx wrangler email sending enable naonedatelier.fr`. Complete the required DNS/domain verification and verify the recipient if requested by Cloudflare. The restricted `EMAIL` binding sends from `devis@naonedatelier.fr` to `naoned-atelier44@gmail.com`.
-3. Run `npm run deploy`.
-4. Attach `naonedatelier.fr` as the Worker's custom domain in Cloudflare, and redirect `www` to the canonical apex domain if used. Keep the current site active until the new deployment is checked.
-5. Test an actual quote submission and receipt, including photos, after domain/email verification. This cannot be verified by the local mocked email service.
+1. Connecter Wrangler au compte Cloudflare souhaité avec `npx wrangler login`.
+2. Activer Cloudflare Email Sending pour `naonedatelier.fr`, depuis le tableau de bord ou avec `npx wrangler email sending enable naonedatelier.fr`. Terminer la vérification du domaine et des enregistrements DNS. Vérifier aussi l’adresse de destination si Cloudflare le demande.
+3. Exécuter `npm run deploy`.
+4. Associer le domaine personnalisé `naonedatelier.fr` au Worker dans Cloudflare. Rediriger `www` vers le domaine principal si nécessaire. Conserver le site actuel jusqu’à la vérification du nouveau déploiement.
+5. Envoyer une véritable demande de devis, avec des photos, et vérifier sa réception après l’activation du service de courriel.
 
-No API secrets are required for native email. No cloud resources or production deployments have been created by this repository's setup. For Workers Builds, use `npm run build` as the build command and `npx wrangler deploy` as the deploy command.
+La liaison `EMAIL` autorise l’expéditeur `devis@naonedatelier.fr` et le destinataire `naoned-atelier44@gmail.com`. Aucune clé d’API n’est nécessaire. La préparation du dépôt n’a créé aucune ressource distante et n’a pas déployé le site.
 
-## Performance and SEO
+Pour Workers Builds : commande de construction `npm run build`, commande de déploiement `npx wrangler deploy`.
 
-- Pre-rendered HTML; a small vanilla script handles navigation and form submission, with no client framework.
-- Images are local and converted to responsive WebP at build time. The hero is eager/high priority; below-fold images load lazily with explicit dimensions.
-- Self-hosted Latin variable fonts, `font-display: swap`, immutable hashed assets.
-- One description/canonical per page, French language, Open Graph/Twitter image, theme color, sitemap and robots.txt, local business/website/webpage JSON-LD. The existing Google verification token is retained.
-- Original project URLs remain intact; utility pages are `noindex`. No fabricated review structured data or unsupported search action.
-- Accessible navigation toggle, skip link, reduced-motion support, focus states, and live form feedback.
+## Fonctionnement du formulaire
 
-The quote API enforces same-origin submissions, per-IP rate limits, a honeypot, server-side field/consent validation, bounded body reads and upload limits (5 images, 5 MiB each, 15 MiB combined). Failed delivery gives direct phone/email contact information. Uploaded photos go directly to the email service and are not stored in a database or bucket. Native form submission also works without JavaScript.
+Le visiteur renseigne ses coordonnées, son projet et son message, accepte l’utilisation de ses informations pour lui répondre et peut ajouter des photos. Le navigateur envoie les données à `/api/devis` avec la méthode POST et le format `multipart/form-data`.
 
-## Editing
+Le Worker contrôle l’origine de la demande, les champs obligatoires, le consentement et les fichiers. Il applique une limite de cinq demandes par minute et par adresse IP, avec le mécanisme de limitation Cloudflare, ainsi qu’un champ invisible destiné à détecter les robots. Les photos sont limitées à cinq fichiers JPEG, PNG ou WebP, de 5 Mio chacun et de 15 Mio au total. Le corps de la requête est limité à 16 Mio.
 
-- `src/pages/index.astro`: homepage sections and quote form.
-- `src/data/projects.json`: project titles, descriptions, categories and original asset references.
-- `src/pages/realisation/[slug].astro`: project template.
-- `src/layouts/Layout.astro`: SEO metadata and business structured data.
-- `src/styles/global.css`: Tailwind v4 imports/theme/component layer, with original theme measurements retained for fidelity.
-- `src/assets/`: original source images, owned by the original site; Astro generates production variants.
-- `worker/index.ts`: quote endpoint.
+Cloudflare Email Service envoie ensuite un courriel de `devis@naonedatelier.fr` à `naoned-atelier44@gmail.com`, contenant les coordonnées, le message et les photos en pièces jointes. Le champ `Reply-To` contient l’adresse du visiteur : répondre au courriel permet donc de lui répondre directement.
 
-If changing the production domain, update `astro.config.mjs`, `public/robots.txt`, structured-data IDs and the email sender restrictions in `wrangler.jsonc`/`worker/index.ts`. Review the original legal/insurance text for business accuracy before launch. No analytics or tracking cookies are added.
+Après acceptation de l’envoi par le service, le visiteur arrive sur `/merci/`. Cela ne garantit pas que le message a été reçu dans la boîte principale du destinataire. Si le service renvoie une erreur, le site propose un contact direct par téléphone ou courriel. Les informations ne sont pas enregistrées dans une base de données ou un espace de stockage du site ; elles sont transmises au service de courriel puis conservées dans la messagerie du destinataire selon ses propres règles.
 
-## Verification
+Le formulaire fonctionne aussi sans JavaScript, avec une redirection après traitement. Dans l’environnement local Cloudflare, le service de courriel est simulé : une confirmation locale ne constitue pas un véritable envoi. Une vérification en production reste nécessaire après l’activation du domaine.
 
-Production build, Astro/TypeScript checks, Worker tests, and Wrangler deployment dry run pass. Generated pages were checked for local links/assets, image dimensions, canonical/description uniqueness and valid JSON-LD. Browser automation was unavailable, so a desktop/mobile visual review and a real email delivery check remain launch checks; no Lighthouse score is claimed.
+## Performances et référencement
+
+- Pages HTML générées à la construction ; petit script JavaScript pour la navigation et le formulaire, sans bibliothèque d’interface cliente.
+- Images locales converties en WebP adaptatif. Image principale chargée en priorité ; autres images chargées à la demande, avec dimensions explicites.
+- Polices variables latines hébergées localement, avec `font-display: swap` ; fichiers versionnés mis en cache durablement.
+- Description et adresse canonique uniques, langue française, métadonnées Open Graph et Twitter, image de partage, plan du site, `robots.txt` et données structurées JSON-LD.
+- Conservation du jeton de vérification Google et des adresses des réalisations. Pages utilitaires exclues de l’indexation.
+- Cartes de réalisations entièrement cliquables, navigation au clavier, lien d’évitement, états de focus visibles et prise en compte des préférences de réduction des animations.
+
+Aucun outil de suivi ni cookie de mesure d’audience n’est ajouté.
+
+## Modification du contenu
+
+- `src/pages/index.astro` : sections de la page d’accueil et formulaire.
+- `src/data/projects.json` : titres, descriptions et catégories des réalisations, sous forme de texte brut.
+- `src/pages/realisation/[slug].astro` : modèle des pages de réalisations.
+- `src/layouts/Layout.astro` : métadonnées et données structurées de l’entreprise.
+- `src/styles/global.css` : Tailwind v4, thème et composants reprenant les dimensions du site d’origine.
+- `src/assets/` : images originales du site ; Astro génère les variantes de production.
+- `worker/index.ts` : traitement des demandes de devis.
+
+En cas de changement de domaine, modifier `astro.config.mjs`, `public/robots.txt`, les identifiants des données structurées et l’expéditeur autorisé dans `wrangler.jsonc` et `worker/index.ts`. Vérifier l’exactitude des mentions légales et des assurances avant la mise en ligne.
+
+La construction, les vérifications Astro/TypeScript, les tests du Worker et la simulation de déploiement ont été exécutés. Les pages générées ont été contrôlées pour leurs liens, leurs images et leurs métadonnées. L’automatisation du navigateur n’étant pas disponible, la vérification visuelle sur ordinateur et mobile reste à effectuer. Aucun score Lighthouse n’est annoncé.
