@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "renovation-wc-nantes",
+    "title": "Salle de bain",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/salle-de-bain-avant-apres-1.jpg",
+    "category": "AVANT / APRÈS",
+    "description": "<strong data-start=\"330\" data-end=\"388\">Rénovation WC à Nantes.</strong><br data-start=\"388\" data-end=\"391\" />Découvrez cette réalisation avant/après avec rénovation des murs et des revêtements, remise en peinture et réaménagement de la pièce. NAONED ATELIER réalise vos travaux de rénovation intérieure et d’agencement à Nantes et dans les environs."
+  },
+  {
+    "slug": "cuisine",
+    "title": "Cuisine",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/cuisine-avant-apres-1.jpg",
+    "category": "AVANT / APRÈS",
+    "description": "Préparation, rénovation et aménagement."
+  },
+  {
+    "slug": "renovation-interieure",
+    "title": "Rénovation intérieure",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/renovation-piece-avant-apres-1.jpg",
+    "category": "AVANT / APRÈS",
+    "description": "Transformation et remise en état."
+  },
+  {
+    "slug": "visiophone",
+    "title": "Visiophone",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/visiophone-1.jpg",
+    "category": "ÉLECTRICITÉ",
+    "description": "Installation et raccordement."
+  },
+  {
+    "slug": "eclairage-de-cuisine",
+    "title": "Éclairage de cuisine",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/eclairage-cuisine-1.jpg",
+    "category": "ÉLECTRICITÉ",
+    "description": "Pose et raccordement."
+  },
+  {
+    "slug": "sejour",
+    "title": "Séjour",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/renovation-sejour-1-1.jpg",
+    "category": "RÉNOVATION",
+    "description": "Préparation et rénovation intérieure."
+  },
+  {
+    "slug": "amenagement-du-sejour",
+    "title": "Aménagement du séjour",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/renovation-sejour-2-1.jpg",
+    "category": "RÉNOVATION",
+    "description": "Finitions et mise en valeur."
+  },
+  {
+    "slug": "amenagement-interieur",
+    "title": "Aménagement intérieur",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/agencement-interieur-1.jpg",
+    "category": "AGENCEMENT",
+    "description": "Création et adaptation."
+  },
+  {
+    "slug": "ventilateur-de-plafond",
+    "title": "Ventilateur de plafond",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/ventilateur-plafond-1.jpg",
+    "category": "ÉLECTRICITÉ",
+    "description": "Installation et raccordement."
+  },
+  {
+    "slug": "entree",
+    "title": "Entrée",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/renovation-entree-1.jpg",
+    "category": "RÉNOVATION",
+    "description": "Rénovation et finitions."
+  },
+  {
+    "slug": "exterieur",
+    "title": "Extérieur",
+    "image": "https://naonedatelier.fr/wp-content/uploads/2026/08/amenagement-exterieur-1.jpg",
+    "category": "AMÉNAGEMENT",
+    "description": "Pose et adaptation."
+  }
+]

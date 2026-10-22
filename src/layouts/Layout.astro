@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+interface Props { title?: string; description?: string; image?: string; noindex?: boolean; }
+const { title = 'Électricien à Nantes | Rénovation & Agencement', description = 'NAONED ATELIER, artisan à Nantes pour vos travaux d’électricité, rénovation intérieure, installation de cuisine et agencement. Devis gratuit.', image = '/social.jpg', noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image, Astro.site);
+const business = { '@type': 'Electrician', '@id': 'https://naonedatelier.fr/#business', name: 'NAONED ATELIER', url: Astro.site?.href, image: socialImage.href, telephone: '+33621162315', email: 'naoned-atelier44@gmail.com', address: { '@type': 'PostalAddress', streetAddress: 'Boulevard des Poilus', addressLocality: 'Nantes', postalCode: '44300', addressCountry: 'FR' }, areaServed: ['Nantes', 'Rezé', 'Saint-Herblain', 'Orvault', 'Vertou', 'Carquefou', 'Sainte-Luce-sur-Loire', 'Bouguenais'], sameAs: ['https://www.allovoisins.com/p/naonedatelier'] };
+const schema = { '@context': 'https://schema.org', '@graph': [business, { '@type': 'WebSite', '@id': 'https://naonedatelier.fr/#website', url: Astro.site?.href, name: 'NAONED ATELIER', inLanguage: 'fr-FR', publisher: { '@id': business['@id'] } }, { '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href, name: title, description, inLanguage: 'fr-FR', isPartOf: { '@id': 'https://naonedatelier.fr/#website' }, about: { '@id': business['@id'] } }] };
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#071b2e" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NAONED ATELIER" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={socialImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="NAONED ATELIER — Électricité, rénovation et agencement à Nantes" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={socialImage} />
+  <meta name="google-site-verification" content="LXNtd8ccOJbf0hhPjIODqAj0K7waE1OXKAxP-HxBSk4" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+</head>
+<body>
+  <a href="#accueil" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3">Aller au contenu</a>
+  <Header />
+  <slot />
+  <Footer />
+  <script src="../scripts/site.ts"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-na.png';
+---
+<header class="site-header"><div class="site-container nav-wrap">
+<a class="brand-image" href="/" aria-label="NAONED ATELIER - accueil">
+<Image src={logo} alt="NAONED ATELIER" width={180} height={64} format="webp" loading="eager" /></a>
+<button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-navigation">☰</button>
+<nav id="main-navigation" class="main-nav" aria-label="Navigation principale">
+<a href="/#services">Services</a><a href="/#realisations">Réalisations</a><a href="/#devis">Devis</a><a href="/#apropos">À propos</a><a href="/#avis">Avis</a><a href="/#contact">Contact</a><a class="nav-cta" href="/#devis">Demander un devis</a>
+</nav></div></header>
