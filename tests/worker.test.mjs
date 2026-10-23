@@ -40,3 +40,17 @@ test('static requests use assets, unsupported API methods fail', async () => {
   const context = setup(); assert.equal(await (await worker.fetch(new Request('https://naonedatelier.fr/'), context.env)).text(), 'asset');
   assert.equal((await worker.fetch(new Request('https://naonedatelier.fr/api/devis'), context.env)).status, 405);
 });
+
+test('email errors retain their diagnostic code without logging contact details', async () => {
+  const context = setup();
+  context.env.EMAIL.send = async () => { throw Object.assign(new Error('client@example.com: sender not verified'), { code: 'E_SENDER_NOT_VERIFIED' }); };
+  const logs = [];
+  const originalError = console.error;
+  console.error = value => logs.push(JSON.parse(value));
+  try {
+    const response = await worker.fetch(context.request, context.env);
+    assert.equal(response.status, 503);
+    assert.deepEqual(logs, [{ event: 'quote_email_failed', code: 'E_SENDER_NOT_VERIFIED' }]);
+    assert.doesNotMatch(JSON.stringify(logs), /client@example.com/);
+  } finally { console.error = originalError; }
+});

@@ -37,7 +37,7 @@ Le fichier `worker-configuration.d.ts` est généré à partir de la configurati
 Astro génère des pages statiques, servies par Workers Static Assets. Seules les adresses `/api/*` exécutent le code du Worker. Aucun serveur Node.js, PHP ou base de données n’est nécessaire.
 
 1. Connecter Wrangler au compte Cloudflare souhaité avec `npx wrangler login`.
-2. Activer Cloudflare Email Sending pour `naonedatelier.fr`, depuis le tableau de bord ou avec `npx wrangler email sending enable naonedatelier.fr`. Terminer la vérification du domaine et des enregistrements DNS. Vérifier aussi l’adresse de destination si Cloudflare le demande.
+2. Configurer le service de courriel avant le premier envoi. Pour ce formulaire à destinataire fixe, activer Email Routing pour `naonedatelier.fr` et ajouter `naoned-atelier44@gmail.com` comme adresse de destination vérifiée : le propriétaire de cette boîte doit cliquer sur le lien de validation envoyé par Cloudflare. Cette voie permet les envois gratuits vers un destinataire vérifié. L’activation d’Email Routing configure les enregistrements MX du domaine : vérifier au préalable les éventuelles boîtes de réception déjà utilisées. Email Sending constitue une autre voie, avec sa propre activation de domaine et les conditions du forfait Cloudflare.
 3. Exécuter `npm run deploy`.
 4. Associer le domaine personnalisé `naonedatelier.fr` au Worker dans Cloudflare. Rediriger `www` vers le domaine principal si nécessaire. Conserver le site actuel jusqu’à la vérification du nouveau déploiement.
 5. Envoyer une véritable demande de devis, avec des photos, et vérifier sa réception après l’activation du service de courriel.
@@ -82,3 +82,17 @@ Aucun outil de suivi ni cookie de mesure d’audience n’est ajouté.
 En cas de changement de domaine, modifier `astro.config.mjs`, `public/robots.txt`, les identifiants des données structurées et l’expéditeur autorisé dans `wrangler.jsonc` et `worker/index.ts`. Vérifier l’exactitude des mentions légales et des assurances avant la mise en ligne.
 
 La construction, les vérifications Astro/TypeScript, les tests du Worker et la simulation de déploiement ont été exécutés. Les pages générées ont été contrôlées pour leurs liens, leurs images et leurs métadonnées. L’automatisation du navigateur n’étant pas disponible, la vérification visuelle sur ordinateur et mobile reste à effectuer. Aucun score Lighthouse n’est annoncé.
+
+
+## Diagnostic du formulaire
+
+Le Worker de production s’appelle `naonedatelier-fr` (nom déclaré dans `wrangler.jsonc`). Utiliser `npx wrangler tail naonedatelier-fr --format json` pour observer les erreurs lors d’une demande. Un échec d’envoi produit un événement `quote_email_failed` avec le code Cloudflare, par exemple `E_SENDER_NOT_VERIFIED` ou `E_RECIPIENT_NOT_ALLOWED`. Le contenu des demandes et les coordonnées des visiteurs ne sont pas ajoutés à ces journaux.
+
+Vérifications utiles, sans envoyer de courriel :
+
+```sh
+npx wrangler email routing addresses list
+npx wrangler email sending list
+```
+
+Une liaison `EMAIL` déployée ne suffit pas à activer le service. Vérifier séparément l’activation du domaine et la validation du destinataire. Si les commandes renvoient `Unauthorized`, contrôler le compte connecté et ses droits ; ce résultat ne permet pas de conclure que le domaine est activé.

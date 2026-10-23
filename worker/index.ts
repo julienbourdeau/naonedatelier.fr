@@ -47,8 +47,9 @@ export default {
     try {
       await env.EMAIL.send({ from: { email: 'devis@naonedatelier.fr', name: 'NAONED ATELIER' }, to: 'naoned-atelier44@gmail.com', replyTo: email, subject: `Demande de devis — ${project}`, text, html: `<pre>${text.replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]!)}</pre>`, attachments });
       return reply(request, 200, 'Votre demande a bien été envoyée.');
-    } catch {
-      console.error(JSON.stringify({ event: 'quote_email_failed' }));
+    } catch (error) {
+      const code = typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string' && /^E_[A-Z_]+$/.test(error.code) ? error.code : 'UNKNOWN';
+      console.error(JSON.stringify({ event: 'quote_email_failed', code }));
       return reply(request, 503, failure);
     }
   },
