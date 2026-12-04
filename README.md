@@ -1,5 +1,7 @@
 # NAONED ATELIER
 
+trst
+
 Migration fidèle de https://naonedatelier.fr/ vers Astro, à partir du site consulté le 22 octobre 2026. La page d’accueil et les 11 pages de réalisations conservent leurs adresses, leurs images et leur identité visuelle.
 
 ## Développement
